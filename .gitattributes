@@ -1,0 +1,8 @@
+# Fuerza LF en el repo y en el working copy (los hooks .sh y scripts .py rompen con CRLF)
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary
