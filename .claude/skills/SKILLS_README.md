@@ -111,6 +111,7 @@ mkdir .claude/skills/mi-skill && $EDITOR .claude/skills/mi-skill/SKILL.md
 - [ ] Contenido <5k palabras, forma imperativa
 - [ ] Scripts con `--help` y manejo de errores
 - [ ] Docs >5k palabras van a `references/`
+- [ ] Si el skill genera archivos de codigo: el codigo va en `references/codigo.md` con el formato `### N. \`ruta\`` + fence (o `Archivo: \`ruta\``), y `npm run verify:skills` pasa. Declara sus paquetes con una linea `npm install ...` en el SKILL.md: el verificador los instala.
 - [ ] Agregado al arbol de decision y a la tabla de `CLAUDE.md`
 
 ---

@@ -246,7 +246,10 @@ npm run dev          # Servidor con Turbopack (si 3000 esta ocupado, Next toma e
 npm run build        # Build produccion
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint
+npm run verify:skills # Solo en el template: compila el codigo de references/codigo.md de los add-*
 ```
+
+Si modificas un `references/codigo.md`, corre `npm run verify:skills` antes de dar la tarea por terminada.
 
 ---
 

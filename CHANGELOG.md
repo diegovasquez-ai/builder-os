@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Builder OS 1.2.0] - 2026-12-08
+
+### Verificacion automatica de skills
+
+- `npm run verify:skills` (`.claude/skills/skill-creator/scripts/verify-code-refs.mjs`): materializa cada `references/codigo.md` en una copia temporal del proyecto, instala las deps que el SKILL.md declara y corre `tsc`. Es la comprobacion que destapo los bugs de 1.1.0, ahora reproducible.
+- GitHub Actions (`.github/workflows/verify-skills.yml`): `typecheck` + `lint` + `build` + `verify:skills` en cada push y PR.
+- `package-lock.json` deja de estar ignorado (CI reproducible; los proyectos nuevos heredan el lock).
+- El alias `builder` excluye `.github/`.
+
 ## [Builder OS 1.1.0] - 2026-12-08
 
 ### Skills add-* : progressive disclosure + bugs de rutas

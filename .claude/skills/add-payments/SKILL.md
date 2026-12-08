@@ -49,7 +49,7 @@ Polar es Merchant of Record: corre encima de Stripe, maneja impuestos, facturaci
 ## Flujo de Ejecucion
 
 1. Verificar pre-requisitos.
-2. `npm install @polar-sh/sdk`
+2. `npm install @polar-sh/sdk@0.49`
 3. Leer `references/codigo.md` y crear los 7 archivos.
 4. Aplicar la migracion con Supabase MCP `apply_migration` (o `npx supabase db push` si el usuario usa CLI).
 5. `npm run typecheck`.

@@ -22,7 +22,7 @@ Agrega esto a tu `~/.bashrc` (o `~/.zshrc`), ajustando la ruta a donde tengas es
 ```bash
 # === Builder OS ===
 export BUILDER_OS_HOME="/c/Users/diieg/OneDrive/Escritorio/Proyectos vibe coding/SaaS Factory"
-alias builder='tar -C "$BUILDER_OS_HOME" --exclude=.git --exclude=node_modules --exclude=.next --exclude=.env.local --exclude=.mcp.json --exclude=.claude/logs --exclude=BUSINESS_LOGIC.md --exclude=tsconfig.tsbuildinfo --exclude=next-env.d.ts -cf - . | tar -xf - && echo "Builder OS aplicado en: $(pwd)"'
+alias builder='tar -C "$BUILDER_OS_HOME" --exclude=.git --exclude=.github --exclude=node_modules --exclude=.next --exclude=.env.local --exclude=.mcp.json --exclude=.claude/logs --exclude=BUSINESS_LOGIC.md --exclude=tsconfig.tsbuildinfo --exclude=next-env.d.ts -cf - . | tar -xf - && echo "Builder OS aplicado en: $(pwd)"'
 ```
 
 Luego `source ~/.bashrc` y comprueba con `type builder`.
@@ -135,7 +135,12 @@ npm run dev          # Desarrollo con Turbopack
 npm run build        # Build de produccion
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint
+npm run verify:skills # Compila el codigo de los skills add-* (references/codigo.md) con sus deps reales
 ```
+
+## Calidad del template
+
+Cada push a `main` corre en GitHub Actions: `typecheck`, `lint`, `build` y `verify:skills`. Este ultimo materializa el codigo de cada `references/codigo.md` en una copia temporal del proyecto, instala las dependencias que el skill declara (`npm install ...` en su `SKILL.md`) y pasa `tsc`. Si editas un skill, correlo en local antes de pushear.
 
 ## Deploy
 

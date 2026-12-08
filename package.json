@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:skills": "node .claude/skills/skill-creator/scripts/verify-code-refs.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.196",
