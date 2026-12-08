@@ -171,12 +171,19 @@ El conocimiento persiste. El mismo error NUNCA ocurre dos veces en este proyecto
 
 Repetir hasta completar todas las fases.
 
-### PASO 5: VALIDACION FINAL
+### PASO 5: VALIDACION FINAL (se ejecuta, no se marca)
 
-- Testing end-to-end del sistema completo
-- Validacion visual con Playwright si aplica
-- Confirmar que el problema ORIGINAL esta resuelto
-- Reportar al usuario que se construyo
+Correr la seccion **Validacion** del PRP en orden:
+
+1. **L1**: `npm run typecheck && npm run lint`
+2. **L2**: `npm run build`
+3. **L3**: cada fila de la tabla de criterios con el skill `playwright-cli`. Anotar Observado y Estado en la tabla del PRP.
+
+Reglas:
+- Si un nivel falla, se arregla y se repite ese nivel. Maximo 3 intentos por criterio; al tercero, parar y reportar al usuario que fallo y por que.
+- El PRP pasa a `COMPLETADO` solo con L3 100% PASS y el `report.md` enlazado.
+- Reportar al usuario en su idioma: que criterios pasaron, cuales no, sin paths internos.
+- Cerrar con una lista **Cubierto / Omitido**: todo lo que el PRP pedia y no se hizo va en Omitido, explicito.
 
 ---
 

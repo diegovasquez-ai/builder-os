@@ -66,10 +66,11 @@ Donde `{feature-name}` es el nombre de la feature en kebab-case.
 **Contenido obligatorio**:
 - Objetivo (1-2 oraciones)
 - Por Que (tabla problema/solucion + valor de negocio)
-- Criterios de Exito (checkboxes medibles)
+- Criterios de Exito: observables en browser o BD, escritos en el idioma del cliente (sirven de checklist de aceptacion)
 - Comportamiento Esperado (happy path)
 - Contexto (referencias, arquitectura propuesta, modelo de datos)
 - Blueprint (SOLO fases, sin subtareas)
+- Validacion: L1 y L2 fijos; **tabla L3 con una fila por criterio** (pasos de `npx playwright cli` + resultado esperado). Si un criterio no se puede expresar como fila, no es un criterio: reescribirlo
 - Secciones vacias de Aprendizajes, Gotchas, y Anti-Patrones
 
 ### Paso 5: Presentar al usuario
@@ -98,4 +99,5 @@ Los aprendizajes descubiertos durante la implementacion se documentan de vuelta 
 - NUNCA generar subtareas dentro de las fases (eso lo hace Blueprint)
 - NUNCA implementar codigo en este skill (solo generar el documento)
 - SIEMPRE investigar el codebase antes de proponer arquitectura
+- Cada criterio de exito tiene su fila en la tabla L3; sin fila no hay criterio
 - El PRP se crea en estado `PENDIENTE` hasta que el usuario apruebe

@@ -12,9 +12,10 @@ Un PRP es el **blueprint de una pieza de la fábrica**. Define QUÉ construir an
 |---------|-----------|-------------|
 | **Objetivo** | Qué se construye (estado final) | Humano define |
 | **Por Qué** | Valor de negocio | Humano define |
-| **Qué** | Comportamiento + criterios de éxito | Humano + IA |
+| **Qué** | Comportamiento + criterios de éxito observables | Humano + IA |
 | **Contexto** | Docs, referencias, código existente | IA investiga |
 | **Blueprint** | Fases de implementación (sin subtareas) | IA genera |
+| **Validación** | Cómo se demuestra cada criterio (L1 código, L2 build, L3 browser) | IA genera, IA ejecuta |
 | **Aprendizajes** | Self-Annealing - errores y fixes | IA actualiza |
 
 ---
@@ -27,7 +28,8 @@ Un PRP es el **blueprint de una pieza de la fábrica**. Define QUÉ construir an
 3. IA: Genera PRP-XXX-nombre.md usando este template
 4. Humano: Revisa y aprueba
 5. IA: Ejecuta Blueprint fase por fase (skill `/bucle-agentico`)
-6. IA: Documenta aprendizajes en el PRP (Self-Annealing)
+6. IA: Corre la Validación L1 → L2 → L3 (skill `/playwright-cli`) y enlaza el reporte
+7. IA: Documenta aprendizajes en el PRP (Self-Annealing) y lo marca `COMPLETADO`
 ```
 
 ---
@@ -65,9 +67,13 @@ Un PRP es el **blueprint de una pieza de la fábrica**. Define QUÉ construir an
 ## Qué
 
 ### Criterios de Éxito
-- [ ] [Criterio medible 1]
-- [ ] [Criterio medible 2]
-- [ ] [Criterio medible 3]
+
+> Cada criterio debe ser **observable en el browser o en la BD** y estar escrito en el idioma del cliente
+> (sirve como checklist de aceptación). Cada uno tiene su fila en la tabla de Validación L3.
+
+- [ ] C1. [Ej: "Un vendedor puede crear un cliente y lo ve en la lista sin recargar"]
+- [ ] C2. [Ej: "Un usuario sin rol admin no puede abrir /admin (redirige a /dashboard)"]
+- [ ] C3. [Ej: "Al guardar con email inválido aparece el texto 'Email inválido'"]
 
 ### Comportamiento Esperado
 [Descripción del flujo principal - Happy Path]
@@ -118,12 +124,35 @@ ALTER TABLE [tabla] ENABLE ROW LEVEL SECURITY;
 **Validación**: [Cómo verificar]
 
 ### Fase N: Validación Final
-**Objetivo**: Sistema funcionando end-to-end
-**Validación**:
-- [ ] `npm run typecheck` pasa
-- [ ] `npm run build` exitoso
-- [ ] Playwright screenshot confirma UI
-- [ ] Criterios de éxito cumplidos
+**Objetivo**: Sistema funcionando end-to-end, demostrado con la tabla de Validación de abajo.
+**Validación**: los 3 niveles en PASS. Si L3 falla, volver a la fase responsable; máximo 3 intentos por criterio antes de parar y reportar.
+
+---
+
+## Validación (se ejecuta, no se marca)
+
+> Cada nivel se corre en orden. Si uno falla, se arregla antes de pasar al siguiente.
+> El PRP pasa a `COMPLETADO` solo cuando L3 está 100% en PASS y el reporte queda enlazado aquí.
+
+### L1 — Código
+```bash
+npm run typecheck && npm run lint
+```
+
+### L2 — Build
+```bash
+npm run build
+```
+
+### L3 — Criterios en browser (skill `playwright-cli`)
+
+| # | Criterio | Pasos (`npx playwright cli ...`) | Esperado | Estado |
+|---|----------|----------------------------------|----------|--------|
+| C1 | [copiar criterio] | `open /clientes` → `fill eN "Acme"` → `click eM` → `find "Acme"` | 1 match | PENDIENTE |
+| C2 | [copiar criterio] | `state-load vendedor.json` → `goto /admin` → `eval "location.pathname"` | `/dashboard` | PENDIENTE |
+| C3 | [copiar criterio] | `fill eN "no-es-email" --submit` → `find "Email inválido"` | 1 match | PENDIENTE |
+
+**Reporte**: `.qa-reports/YYYY-MM-DD-[feature]/report.md` (se enlaza al cerrar)
 
 ---
 

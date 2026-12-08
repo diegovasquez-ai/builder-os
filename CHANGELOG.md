@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Builder OS 1.3.0] - 2026-12-08
+
+### El loop se cierra: validacion ejecutable
+
+- **Fix `playwright-cli`:** el skill invocaba `npx playwright navigate|click|fill|snapshot`, subcomandos que no existen (el agente fallaba e improvisaba). Reescrito sobre `npx playwright cli` (incluido en `playwright` >= 1.59, ya en el template): sesion persistente, refs del snapshot, aserciones con `find`/`eval`, evidencia en `.qa-reports/`, reporte con tabla PASS/FAIL por criterio. Verificado de punta a punta contra la app del template.
+- **PRP con niveles de validacion** (`prp-base.md`): L1 `typecheck + lint`, L2 `build`, L3 una fila de Playwright por cada criterio de exito. El PRP pasa a `COMPLETADO` solo con L3 100% PASS y el reporte enlazado. Los criterios deben ser observables y estar en el idioma del cliente (checklist de aceptacion).
+- `prp`: exige la tabla L3 al generar ("sin fila no hay criterio"). `bucle-agentico` PASO 5: ejecuta L1→L2→L3, maximo 3 intentos por criterio, cierra con lista Cubierto / Omitido.
+- `src/app/icon.svg`: la app tiraba 404 de favicon en cada QA (ruido en `console error`). `.gitignore`: `.playwright-cli/`, `.qa-reports/`.
+- `AGENTS.md`: lo genera `next dev` (Next.js 16) y pide comitearse; se incluye.
+
 ## [Builder OS 1.2.0] - 2026-12-08
 
 ### Verificacion automatica de skills
