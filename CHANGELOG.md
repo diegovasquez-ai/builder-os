@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Builder OS 1.1.0] - 2026-12-08
+
+### Skills add-* : progressive disclosure + bugs de rutas
+
+- `add-login`, `add-payments`, `add-emails`, `add-mobile`: el codigo (78-83% del SKILL.md) se movio a `references/codigo.md`. SKILL.md queda con contexto, gotchas, tabla de archivos y flujo (555/477/434/598 palabras, antes 2449/1517/1211/2112).
+- **Fix:** los tres skills dependientes comprobaban el pre-requisito buscando `src/shared/lib/supabase/client.ts`, ruta que ni el template ni `add-login` crean: siempre fallaba. Ahora verifican archivos reales + tabla `profiles` via MCP.
+- **Fix:** imports a `@/shared/lib/*` (inexistentes) → `@/lib/*`; `NEXT_PUBLIC_APP_URL` → `NEXT_PUBLIC_SITE_URL`.
+- `add-login` ahora es feature-first (`src/features/auth/{services,hooks,components}`) y usa tokens shadcn en vez de `bg-blue-600`/`border-gray-300`, asi los design systems lo re-tematizan.
+- Un solo `src/lib/supabase/admin.ts` compartido en vez de 4 copias inline del cliente service-role.
+- Eliminados todos los `any` (catch blocks y payloads de Polar tipados).
+- **Fix (add-payments, bug latente en produccion):** el webhook leia `subscription.customer_id` / `current_period_end` (snake_case) escudado en `any`, pero el SDK entrega camelCase (`customerId`, `currentPeriodEnd: Date`). Esos campos llegaban `undefined`: la idempotencia nunca actuaba y `purchases` guardaba nulos. Ahora usa los tipos `Subscription`/`Checkout` del SDK.
+- **Fix (add-payments):** `polar.checkouts.custom.create({ productId })` no existe; es `polar.checkouts.create({ products: [id] })`.
+- `add-payments` fija `@polar-sh/sdk@0.49`: el SDK v1 (dic 2026) rompe toda la API. Migrar a v1 queda como tarea del skill.
+- **Fix (add-login):** `src/lib/supabase/proxy.ts` tenia los mismos tipos implicitos `any` que `server.ts` (6 errores de `tsc` en cada proyecto nuevo).
+- Verificacion: el codigo de los 4 `references/codigo.md` se materializo en una copia del proyecto con sus dependencias reales y paso `tsc --noEmit` (42 archivos).
+
 ## [Builder OS 1.0.0] - 2026-12-08
 
 ### Renombrado: SaaS Factory → Builder OS

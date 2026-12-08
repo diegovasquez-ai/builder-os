@@ -264,6 +264,7 @@ npm run lint         # ESLint
 │
 ├── skills/                    # 18 skills (ver tabla arriba)
 │   ├── SKILLS_README.md      # Como escribir un skill
+│   ├── add-*/references/codigo.md  # Codigo completo de cada add-* (SKILL.md solo tiene proceso + gotchas)
 │   ├── ai/references/        # 11 AI templates
 │   ├── supabase/references/  # Patrones SQL / RLS
 │   ├── website-3d/references/
