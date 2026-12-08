@@ -272,28 +272,31 @@ export function usePushSubscription(userId?: string): UsePushSubscriptionReturn 
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Todo el setState ocurre en el callback de la promesa, nunca sincrono en el effect
+    // (regla react-hooks/set-state-in-effect: evita renders en cascada).
+    let cancelled = false;
     const supported =
-      typeof window !== 'undefined' &&
-      'Notification' in window &&
-      'serviceWorker' in navigator &&
-      'PushManager' in window;
+      'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window;
 
-    setIsSupported(supported);
+    const existing: Promise<PushSubscription | null> = supported
+      ? navigator.serviceWorker.ready.then((reg) => reg.pushManager.getSubscription())
+      : Promise.resolve(null);
 
-    if (!supported) {
-      setLoading(false);
-      return;
-    }
-
-    setPermission(Notification.permission);
-
-    // Check existing subscription
-    navigator.serviceWorker.ready.then((reg) => {
-      reg.pushManager.getSubscription().then((sub) => {
-        setIsSubscribed(!!sub);
+    existing
+      .then((sub) => {
+        if (cancelled) return;
+        setIsSupported(supported);
+        setPermission(supported ? Notification.permission : 'unsupported');
+        setIsSubscribed(sub !== null);
         setLoading(false);
+      })
+      .catch(() => {
+        if (!cancelled) setLoading(false);
       });
-    });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const subscribe = useCallback(async () => {
@@ -532,14 +535,22 @@ Archivo: `src/app/api/notifications/send/route.ts`
 
 ```typescript
 import { NextRequest, NextResponse } from 'next/server';
-import webpush from 'web-push';
+// web-push es CommonJS sin default export: con `import webpush from` Turbopack falla en build
+import * as webpush from 'web-push';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
-webpush.setVapidDetails(
-  process.env.VAPID_SUBJECT || 'mailto:noreply@example.com',
-  process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-  process.env.VAPID_PRIVATE_KEY!
-);
+// Configurar VAPID dentro del handler, no al cargar el modulo: web-push valida las claves
+// y `next build` evalua las rutas sin secretos (rompe el build en Vercel/CI).
+let vapidReady = false;
+function ensureVapid() {
+  if (vapidReady) return;
+  webpush.setVapidDetails(
+    process.env.VAPID_SUBJECT || 'mailto:noreply@example.com',
+    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
+    process.env.VAPID_PRIVATE_KEY!
+  );
+  vapidReady = true;
+}
 
 export async function POST(request: NextRequest) {
   // Auth: solo service role puede enviar
@@ -549,6 +560,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
+    ensureVapid();
     const { userId, notification } = await request.json();
 
     const { data: subscriptions } = await supabaseAdmin

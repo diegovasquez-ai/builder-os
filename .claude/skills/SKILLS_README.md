@@ -4,7 +4,7 @@
 
 ---
 
-## Inventario (18 skills)
+## Inventario (20 skills)
 
 Todos son invocables por el usuario con `/nombre` y por Claude cuando la peticion encaja con su `description`. El arbol de decision vive en `CLAUDE.md`.
 
@@ -13,6 +13,8 @@ Todos son invocables por el usuario con `/nombre` y por Claude cuando la peticio
 | `primer` | `/primer` | Cargar contexto del proyecto al inicio de sesion | — |
 | `new-app` | `/new-app` | Entrevista de negocio → BUSINESS_LOGIC.md | — |
 | `add-login` | `/add-login` | Auth Supabase: login, signup, reset, profiles, RLS, Google OAuth | — |
+| `add-roles` | `/add-roles` | Organizaciones + roles (owner/admin/member/viewer), RLS por rol, miembros | add-login |
+| `add-crud` | `/add-crud` | CRUD de una entidad: lista con busqueda/orden/paginacion, form Zod, soft delete, CSV | add-roles |
 | `add-payments` | `/add-payments` | Pagos con Polar: checkout, webhooks, suscripciones | add-login |
 | `add-emails` | `/add-emails` | Resend + React Email: templates, batch, unsubscribe | add-login |
 | `add-mobile` | `/add-mobile` | PWA instalable + push notifications (iOS compatible) | add-login |

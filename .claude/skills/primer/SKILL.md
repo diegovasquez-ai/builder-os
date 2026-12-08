@@ -52,16 +52,16 @@ Tienes 3 MCPs conectados. Usalos:
 | **Next.js DevTools** | `nextjs_index`, `nextjs_call`, `browser_eval` | Debug errores, ver estado del servidor |
 | **Playwright** | `browser_navigate`, `browser_snapshot`, `browser_click` | Validacion visual, testing UI |
 
-### Skills Disponibles (18)
+### Skills Disponibles (20)
 
 | Grupo | Skills |
 |-------|--------|
 | Arranque | `primer` (este), `new-app` |
-| Features | `add-login`, `add-payments`, `add-emails`, `add-mobile`, `website-3d`, `ai`, `supabase` |
+| Features | `add-login`, `add-roles`, `add-crud`, `add-payments`, `add-emails`, `add-mobile`, `website-3d`, `ai`, `supabase` |
 | Metodo | `prp`, `bucle-agentico`, `playwright-cli` |
 | Meta | `memory-manager`, `image-generation`, `autoresearch`, `skill-creator`, `update-builder`, `eject-builder` |
 
-El arbol de decision completo (que skill para que peticion) esta en `CLAUDE.md`. Pre-requisitos: `add-payments`/`add-emails`/`add-mobile` requieren `add-login`; `ai` e `image-generation` requieren `OPENROUTER_API_KEY`.
+El arbol de decision completo (que skill para que peticion) esta en `CLAUDE.md`. Pre-requisitos: `add-roles`/`add-payments`/`add-emails`/`add-mobile` requieren `add-login`; `add-crud` requiere `add-roles`; `ai` e `image-generation` requieren `OPENROUTER_API_KEY`.
 
 ---
 

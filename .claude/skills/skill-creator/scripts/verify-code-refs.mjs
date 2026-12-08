@@ -3,15 +3,17 @@
  * verify-code-refs.mjs — Verifica que el codigo de los skills compila.
  *
  * Para cada .claude/skills/<skill>/references/codigo.md:
- *   1. Copia el proyecto (src/, tsconfig, package.json, lockfile) a un directorio temporal.
+ *   1. Copia el proyecto (src/, public/, tsconfig, package.json, lockfile, configs) a un directorio temporal.
  *   2. Materializa cada bloque "### N. `path`" (o "Archivo: `path`") + fence en ese directorio.
+ *      Si el codigo.md dice `> Depende de: a, b`, materializa tambien a y b.
  *   3. Instala las dependencias del template y las que el SKILL.md declara en lineas `npm install ...`.
- *   4. Corre `tsc --noEmit`. Exit code = el de tsc.
+ *   4. Corre `tsc --noEmit`, `eslint src` y `next build` (con env de Supabase ficticio).
  *
  * Uso:
  *   node .claude/skills/skill-creator/scripts/verify-code-refs.mjs            # todos
- *   node .claude/skills/skill-creator/scripts/verify-code-refs.mjs add-login  # uno o varios
+ *   node .claude/skills/skill-creator/scripts/verify-code-refs.mjs add-crud   # uno o varios (+ sus dependencias)
  *   ... --keep                                                               # conserva el temporal
+ *   ... --no-build                                                           # solo tsc + eslint (mas rapido)
  */
 import { spawnSync } from 'node:child_process';
 import {
@@ -34,23 +36,45 @@ const TYPES_FOR = { 'web-push': '@types/web-push' };
 
 const args = process.argv.slice(2);
 const keep = args.includes('--keep');
+const noBuild = args.includes('--no-build');
 const requested = args.filter((a) => !a.startsWith('--'));
 
-const skills = (requested.length ? requested : readdirSync(SKILLS_DIR)).filter((s) =>
-  existsSync(join(SKILLS_DIR, s, 'references', 'codigo.md'))
-);
+const hasRef = (s) => existsSync(join(SKILLS_DIR, s, 'references', 'codigo.md'));
+
+// Un codigo.md puede declarar `> Depende de: add-login, add-roles`: esos skills se
+// materializan tambien (su codigo importa el de ellos). Orden: dependencias primero.
+const skills = [];
+function addSkill(s) {
+  if (skills.includes(s) || !hasRef(s)) return;
+  const ref = readFileSync(join(SKILLS_DIR, s, 'references', 'codigo.md'), 'utf8');
+  const deps = ref.match(/^> Depende de: (.+)$/m);
+  if (deps) for (const d of deps[1].split(/[,\s]+/).filter(Boolean)) addSkill(d);
+  skills.push(s);
+}
+for (const s of requested.length ? requested : readdirSync(SKILLS_DIR)) addSkill(s);
 
 if (!skills.length) {
   console.log('No hay skills con references/codigo.md. Nada que verificar.');
   process.exit(0);
 }
 
-// 1. Copia temporal del proyecto
+// 1. Copia temporal del proyecto (lo que tsc, eslint y next build necesitan)
 const tmp = mkdtempSync(join(tmpdir(), 'builder-os-verify-'));
-for (const f of ['tsconfig.json', 'next-env.d.ts', 'package.json', 'package-lock.json']) {
+for (const f of [
+  'tsconfig.json',
+  'next-env.d.ts',
+  'package.json',
+  'package-lock.json',
+  'next.config.ts',
+  'eslint.config.mjs',
+  'tailwind.config.ts',
+  'postcss.config.js',
+  'components.json',
+]) {
   if (existsSync(join(ROOT, f))) cpSync(join(ROOT, f), join(tmp, f));
 }
 cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true });
+if (existsSync(join(ROOT, 'public'))) cpSync(join(ROOT, 'public'), join(tmp, 'public'), { recursive: true });
 
 // 2. Materializar
 const extraDeps = new Set();
@@ -120,13 +144,55 @@ if (extraDeps.size) {
 }
 
 // 4. tsc
+const npx = (args, env = {}) =>
+  spawnSync('npx', args, {
+    cwd: tmp,
+    stdio: 'inherit',
+    shell: process.platform === 'win32',
+    env: { ...process.env, ...env },
+  });
+
 console.log(`\ntsc --noEmit sobre src/ del template + ${total} archivos de ${skills.length} skill(s)\n`);
-r = spawnSync('npx', ['tsc', '--noEmit', '-p', 'tsconfig.json'], {
-  cwd: tmp,
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-});
-finish(r.status ?? 1, r.status === 0 ? 'OK: todo el codigo de los skills compila' : 'FALLO: errores de tipos arriba');
+r = npx(['tsc', '--noEmit', '-p', 'tsconfig.json']);
+if (r.status !== 0) finish(r.status ?? 1, 'FALLO: errores de tipos arriba');
+
+// 5. eslint (reglas de React/hooks que tsc no ve: componentes creados en render, deps de hooks, entidades)
+console.log('\neslint src/\n');
+r = npx(['eslint', 'src']);
+if (r.status !== 0) finish(r.status ?? 1, 'FALLO: errores de lint arriba');
+
+// 6. next build (prerender: useSearchParams sin Suspense, props de paginas, imports server/client,
+//    SDKs CommonJS). Toda `process.env.X` que use el codigo recibe un valor ficticio: un modulo que
+//    valida secretos al cargarse (no dentro del handler) rompe el build, y eso es un bug del skill.
+if (!noBuild) {
+  const env = {
+    NEXT_TELEMETRY_DISABLED: '1',
+    NEXT_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+    NEXT_PUBLIC_SITE_URL: 'http://localhost:3000',
+  };
+  for (const name of envVarsIn(join(tmp, 'src'))) env[name] ??= 'verify';
+  for (const name of Object.keys(env)) if (process.env[name]) delete env[name];
+  console.log(`\nnext build (env ficticio: ${Object.keys(env).join(', ')})\n`);
+  r = npx(['next', 'build'], env);
+  if (r.status !== 0) finish(r.status ?? 1, 'FALLO: next build arriba');
+}
+
+function envVarsIn(dir) {
+  const names = new Set();
+  const walk = (d) => {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (/\.(ts|tsx|js|mjs)$/.test(e.name)) {
+        for (const m of readFileSync(p, 'utf8').matchAll(/process\.env\.([A-Z][A-Z0-9_]+)/g)) names.add(m[1]);
+      }
+    }
+  };
+  walk(dir);
+  return names;
+}
+
+finish(0, `OK: todo el codigo de los skills compila, pasa lint${noBuild ? '' : ' y buildea'}`);
 
 function finish(code, msg) {
   console.log(`\n${msg}`);

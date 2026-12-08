@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Builder OS 1.4.0] - 2026-12-08
+
+### Skills para apps de empresa: add-roles y add-crud
+
+- **`add-roles`** (12 archivos): `organizations` + `organization_members` con enum `app_role` (owner > admin > member > viewer). RLS con helpers `SECURITY DEFINER` (`is_org_member`, `has_org_role`), trigger que impide dejar una organizacion sin owner, RPCs `create_organization`, `invite_member_by_email`, `org_members`. En el servidor `requireOrgRole()`, `<RoleGate>`, pantalla `/settings/members`, onboarding de primera organizacion, selector multiempresa. Incluye la plantilla de policies para cualquier tabla de negocio.
+- **`add-crud`** (15 archivos): entidad de referencia `customers` para adaptar a cualquier entidad: estado en la URL (busqueda, filtro, orden whitelisted, paginacion), formularios con `useActionState` + Zod y errores por campo, soft delete que exige admin via `with check`, CSV con BOM para Excel, permisos por rol y RLS por organizacion.
+- `verify:skills` ahora corre **tsc + eslint + next build** (con `process.env.*` ficticios detectados en el codigo) y resuelve `> Depende de: ...` entre skills. `--no-build` para la pasada rapida.
+- **Bugs que destapo la verificacion nueva en skills existentes:** `add-login` fallaba en `next build` (`useSearchParams` sin `Suspense` en `/login`) y tenia apostrofes sin escapar; `add-mobile` importaba `web-push` como default (CommonJS, rompe Turbopack), llamaba `setVapidDetails` al cargar el modulo (rompe el build sin secretos) y hacia `setState` sincrono en un effect; `add-payments` tenia un `useRouter` sin usar.
+- Flujo 1 de CLAUDE.md reordenado para apps de empresa: login → roles → crud por entidad → pagos solo si aplica.
+
 ## [Builder OS 1.3.0] - 2026-12-08
 
 ### El loop se cierra: validacion ejecutable

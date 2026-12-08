@@ -563,6 +563,7 @@ export { UpdatePasswordForm } from './UpdatePasswordForm'
 
 ```tsx
 import Link from 'next/link'
+import { Suspense } from 'react'
 import { LoginForm } from '@/features/auth/components'
 
 export default function LoginPage() {
@@ -574,10 +575,13 @@ export default function LoginPage() {
           <p className="mt-2 text-muted-foreground">Sign in to your account</p>
         </div>
 
-        <LoginForm />
+        {/* LoginForm usa useSearchParams: sin Suspense, `next build` falla al prerenderizar */}
+        <Suspense>
+          <LoginForm />
+        </Suspense>
 
         <p className="text-center text-sm text-muted-foreground">
-          Don't have an account?{' '}
+          Don&apos;t have an account?{' '}
           <Link href="/signup" className="text-primary hover:underline">
             Sign up
           </Link>
@@ -628,7 +632,7 @@ export default function CheckEmailPage() {
       <div className="w-full max-w-md space-y-8 p-8 text-center">
         <h1 className="text-3xl font-bold">Check your email</h1>
         <p className="text-muted-foreground">
-          We've sent you a confirmation link. Please check your email to complete your registration.
+          We&apos;ve sent you a confirmation link. Please check your email to complete your registration.
         </p>
         <Link
           href="/login"

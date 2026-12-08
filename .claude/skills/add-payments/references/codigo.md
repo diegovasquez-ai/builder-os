@@ -309,13 +309,11 @@ Archivo: `src/app/(auth)/checkout/page.tsx`
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { createCheckout } from '@/features/billing/actions/checkout';
 
 export default function CheckoutPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const router = useRouter();
 
   async function handleCheckout() {
     setLoading(true);
@@ -343,7 +341,7 @@ export default function CheckoutPage() {
         </p>
 
         {error && (
-          <p className="text-red-500 text-sm">{error}</p>
+          <p className="text-destructive text-sm">{error}</p>
         )}
 
         <button

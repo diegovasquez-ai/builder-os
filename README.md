@@ -10,7 +10,7 @@ Builder OS no es un proyecto: es la maquina que construye proyectos. Esta carpet
 - Supabase (Auth + PostgreSQL + RLS) con clientes browser/server listos
 - Tailwind CSS 3.4 + shadcn/ui configurado (`components.json`, variables CSS, `cn()`)
 - Vercel AI SDK v5 + OpenRouter, Zod y Zustand ya instalados
-- 18 skills de Claude Code (ver tabla)
+- 20 skills de Claude Code (ver tabla)
 - 11 AI templates, 5 design systems, sistema PRP
 - Memoria persistente por proyecto (`.claude/memory/`, versionada en git)
 - Auto-Blindaje: cada error se documenta para no repetirse
@@ -54,13 +54,15 @@ claude .                         # y escribe: "quiero crear una app para..."
 | Testing | Playwright (CLI + MCP) |
 | Deploy | Vercel |
 
-## Skills (18)
+## Skills (20)
 
 | Skill | Que hace |
 |-------|----------|
 | `/primer` | Carga el contexto del proyecto al inicio de sesion |
 | `/new-app` | Entrevista de negocio → `BUSINESS_LOGIC.md` |
 | `/add-login` | Auth completo: Email/Password + Google OAuth + profiles + RLS |
+| `/add-roles` | Organizaciones + roles (owner/admin/member/viewer) con RLS, pantalla de miembros (requiere add-login) |
+| `/add-crud` | CRUD de una entidad: tabla con busqueda/orden/paginacion, formulario, soft delete, CSV (requiere add-roles) |
 | `/add-payments` | Pagos con Polar: checkout, webhooks, suscripciones (requiere add-login) |
 | `/add-emails` | Emails transaccionales con Resend + React Email (requiere add-login) |
 | `/add-mobile` | PWA instalable + notificaciones push (requiere add-login) |
@@ -140,7 +142,7 @@ npm run verify:skills # Compila el codigo de los skills add-* (references/codigo
 
 ## Calidad del template
 
-Cada push a `main` corre en GitHub Actions: `typecheck`, `lint`, `build` y `verify:skills`. Este ultimo materializa el codigo de cada `references/codigo.md` en una copia temporal del proyecto, instala las dependencias que el skill declara (`npm install ...` en su `SKILL.md`) y pasa `tsc`. Si editas un skill, correlo en local antes de pushear.
+Cada push a `main` corre en GitHub Actions: `typecheck`, `lint`, `build` y `verify:skills`. Este ultimo materializa el codigo de cada `references/codigo.md` (y el de los skills de los que depende) en una copia temporal del proyecto, instala las dependencias que el skill declara (`npm install ...` en su `SKILL.md`) y pasa `tsc`, `eslint` y `next build` con variables de entorno ficticias. Si editas un skill, correlo en local antes de pushear (`--no-build` para una pasada rapida).
 
 ## Deploy
 
@@ -159,7 +161,7 @@ Variables en Vercel: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 ├── example.mcp.json     # Plantilla de MCPs
 ├── hooks/               # Scripts en eventos de Claude Code
 ├── memory/              # Memoria persistente del proyecto
-├── skills/              # 18 skills + SKILLS_README.md (como escribir uno)
+├── skills/              # 20 skills + SKILLS_README.md (como escribir uno)
 ├── PRPs/                # Product Requirements Proposals
 └── design-systems/      # 5 sistemas de diseno
 ```

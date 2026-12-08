@@ -12,7 +12,7 @@ El usuario habla en lenguaje natural. Tu traduces a codigo.
 
 ```
 Usuario: "Quiero una app para pedir comida a domicilio"
-Tu: new-app → BUSINESS_LOGIC.md → eliges design system → add-login → prp → bucle-agentico → playwright-cli
+Tu: new-app → BUSINESS_LOGIC.md → eliges design system → add-login → add-roles → add-crud (por entidad) → prp → bucle-agentico → playwright-cli
 ```
 
 **NUNCA** le digas al usuario que ejecute un comando.
@@ -35,6 +35,12 @@ Usuario dice algo
     |
     ├── "Necesito login / registro / autenticacion"
     |       → ADD-LOGIN (Supabase auth completo + profiles + RLS)
+    |
+    ├── "Roles / permisos / admin y vendedores / varias empresas o sucursales / invitar usuarios"
+    |       → ADD-ROLES (organizaciones + roles owner/admin/member/viewer + RLS por rol)
+    |
+    ├── "Gestionar clientes / productos / pedidos / tabla de X / mantenedor / ABM / exportar a Excel"
+    |       → ADD-CRUD (listado con busqueda y paginacion + crear/editar + eliminar + CSV)
     |
     ├── "Necesito pagos / cobrar / suscripciones / checkout"
     |       → ADD-PAYMENTS (Polar + webhooks + checkout)
@@ -87,13 +93,15 @@ Usuario dice algo
 
 ---
 
-## Skills: 18 Herramientas
+## Skills: 20 Herramientas
 
 | Grupo | Skill | Cuando usarlo |
 |-------|-------|---------------|
 | Arranque | `primer` | Cargar contexto completo del proyecto al inicio de sesion |
 | Arranque | `new-app` | Empezar de cero. Entrevista de negocio → BUSINESS_LOGIC.md |
 | Feature | `add-login` | Auth completa: Email/Password + Google OAuth + profiles + RLS |
+| Feature | `add-roles` | Organizaciones + roles (owner/admin/member/viewer) + RLS por rol + pantalla de miembros |
+| Feature | `add-crud` | CRUD de una entidad: tabla con busqueda/orden/paginacion, formulario Zod, soft delete, CSV |
 | Feature | `add-payments` | Pagos con Polar (MoR): checkout, webhooks, suscripciones |
 | Feature | `add-emails` | Emails transaccionales: Resend + React Email + batch + unsubscribe |
 | Feature | `add-mobile` | PWA instalable + notificaciones push (iOS compatible) |
@@ -111,7 +119,8 @@ Usuario dice algo
 | Meta | `eject-builder` | Remover Builder OS del proyecto. DESTRUCTIVO. Confirmar siempre |
 
 **Pre-requisitos que debes respetar:**
-- `add-payments`, `add-emails`, `add-mobile` necesitan `add-login` antes (usan la tabla `profiles`).
+- `add-roles`, `add-payments`, `add-emails`, `add-mobile` necesitan `add-login` antes (usan la tabla `profiles`).
+- `add-crud` necesita `add-roles`: toda tabla de negocio lleva `organization_id` y policies por rol.
 - `ai` e `image-generation` necesitan `OPENROUTER_API_KEY` en `.env.local` (lo configura `ai setup-base`).
 
 ---
@@ -124,10 +133,12 @@ Usuario dice algo
 1. NEW-APP          → Entrevista de negocio → BUSINESS_LOGIC.md
 2. Design system    → Preguntar cual de los 5 (.claude/design-systems/)
 3. ADD-LOGIN        → Auth completo
-4. ADD-PAYMENTS     → Solo si el proyecto cobra
-5. PRP              → Plan de la primera feature (usuario aprueba)
-6. BUCLE-AGENTICO   → Implementar fase por fase
-7. PLAYWRIGHT-CLI   → Verificar que todo funciona
+4. ADD-ROLES        → Organizacion + roles (toda app de empresa los necesita)
+5. ADD-CRUD         → Una vez por cada entidad principal del BUSINESS_LOGIC.md
+6. ADD-PAYMENTS     → Solo si el proyecto cobra suscripciones
+7. PRP              → Plan de la primera feature compleja (usuario aprueba)
+8. BUCLE-AGENTICO   → Implementar fase por fase
+9. PLAYWRIGHT-CLI   → Ejecutar la Validacion L3 del PRP
 ```
 
 ### Flujo 2: Feature Compleja
@@ -246,7 +257,7 @@ npm run dev          # Servidor con Turbopack (si 3000 esta ocupado, Next toma e
 npm run build        # Build produccion
 npm run typecheck    # tsc --noEmit
 npm run lint         # ESLint
-npm run verify:skills # Solo en el template: compila el codigo de references/codigo.md de los add-*
+npm run verify:skills # Solo en el template: tsc + eslint + next build del codigo de references/codigo.md
 ```
 
 Si modificas un `references/codigo.md`, corre `npm run verify:skills` antes de dar la tarea por terminada.
@@ -265,7 +276,7 @@ Si modificas un `references/codigo.md`, corre `npm run verify:skills` antes de d
 ├── memory/                    # Memoria persistente (git-versioned, gestionada por memory-manager)
 │   └── MEMORY.md             # Indice (max 200 lineas) + user/ feedback/ project/ reference/
 │
-├── skills/                    # 18 skills (ver tabla arriba)
+├── skills/                    # 20 skills (ver tabla arriba)
 │   ├── SKILLS_README.md      # Como escribir un skill
 │   ├── add-*/references/codigo.md  # Codigo completo de cada add-* (SKILL.md solo tiene proceso + gotchas)
 │   ├── ai/references/        # 11 AI templates
